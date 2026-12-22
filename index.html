@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101820">
+<title>ATHENAS RPG — Central de Operações</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#0b1116;--panel:#141e25;--panel2:#1a2730;--line:#2b3b45;--text:#e7edf0;--muted:#93a4ad;--accent:#86a9bd;--green:#78b99b;--red:#d47c7c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#1b2b35 0,transparent 35%),var(--bg);color:var(--text);font:15px system-ui,Arial,sans-serif}
+header{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;background:#0b1116eF;position:sticky;top:0}
+.brand{font-weight:850;letter-spacing:2px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:3px}
+.wrap{max-width:1050px;margin:auto;padding:22px 16px 60px}.card{background:linear-gradient(145deg,var(--panel),#101920);border:1px solid var(--line);border-radius:14px;padding:18px;margin:12px 0}
+h1{font-size:24px;margin:5px 0 8px}h2{font-size:17px;margin:0 0 14px;letter-spacing:.5px}p{color:var(--muted);line-height:1.5}
+label{display:block;color:var(--muted);font-size:12px;margin:12px 0 5px}
+input,textarea,select{width:100%;background:#0b1319;border:1px solid var(--line);border-radius:8px;padding:12px;color:var(--text);font:inherit}
+button{border:1px solid #496273;background:#263d4b;color:white;border-radius:8px;padding:11px 14px;font-weight:700;cursor:pointer;margin:5px 5px 5px 0}
+button.primary{background:#456b80;border-color:#668da3}button.ghost{background:transparent}button.danger{border-color:#784c4c;background:#382323}
+button:disabled{opacity:.5}.muted{color:var(--muted)}.small{font-size:12px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0}nav button{flex:1;min-width:100px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.item{padding:13px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+.tag{font-size:10px;color:var(--green);letter-spacing:1.5px}.hidden{display:none!important}.notice{padding:12px;border-radius:9px;background:#1b2b33;border:1px solid var(--line);margin:12px 0}.error{color:#ffaaaa}.success{color:#a8e2c2}
+footer{color:var(--muted);font-size:11px;text-align:center;margin-top:30px}
+</style></head>
+<body>
+<header><div class="brand">ATHENAS RPG<small>CENTRAL DE OPERAÇÕES</small></div><div id="who" class="small muted">AMBIENTE NÃO CONECTADO</div></header>
+<main class="wrap">
+<section id="setup" class="card">
+ <div class="tag">CONFIGURAÇÃO INICIAL</div><h1>Conectar ao Supabase</h1>
+ <p>Informe a URL do projeto e a chave <b>Publishable</b> (pública). Nunca use Secret key ou service_role aqui.</p>
+ <label>Project URL</label><input id="url" placeholder="https://seu-projeto.supabase.co">
+ <label>Publishable key</label><input id="key" placeholder="sb_publishable_..." autocomplete="off">
+ <div class="row"><button class="primary" id="connect">Conectar</button><button class="ghost" id="clearConfig">Limpar configuração</button></div>
+ <div id="setupMsg" class="small muted"></div>
+</section>
+<section id="auth" class="card hidden">
+ <div class="tag">IDENTIFICAÇÃO</div><h1>Acesso à plataforma</h1><p>Entre com sua conta ou crie um cadastro de jogador.</p>
+ <label>E-mail</label><input id="email" type="email" autocomplete="email">
+ <label>Senha</label><input id="password" type="password" autocomplete="current-password">
+ <label>Nome de exibição (somente no cadastro)</label><input id="username" placeholder="Nome do jogador">
+ <div class="row"><button class="primary" id="login">Entrar</button><button id="signup">Criar conta</button></div><div id="authMsg" class="small muted"></div>
+</section>
+<section id="app" class="hidden">
+ <div class="card"><div class="tag">PAINEL DE SITUAÇÃO</div><h1 id="welcome">Bem-vindo</h1><p id="roleText">Jogador</p><button class="ghost" id="logout">Encerrar sessão</button></div>
+ <nav><button data-tab="characters" class="primary">Personagens</button><button data-tab="missions">Missões</button><button data-tab="organizations">Organizações</button><button data-tab="account">Conta</button></nav>
+ <section id="tab-characters" class="card">
+  <h2>FICHAS DE PERSONAGEM</h2><div class="grid">
+   <div><label>Nome do personagem</label><input id="charName" placeholder="Nome"></div>
+   <div><label>Patente / Rank</label><input id="charRank" placeholder="E" value="E"></div>
+  </div><button class="primary" id="addCharacter">Criar personagem</button><div id="charMsg" class="small muted"></div><div id="charactersList"></div>
+ </section>
+ <section id="tab-missions" class="card hidden"><h2>QUADRO DE MISSÕES</h2><div id="missionsList"></div>
+  <div id="masterMission" class="hidden"><label>Nova missão (mestre)</label><input id="missionTitle" placeholder="Título"><label>Descrição</label><textarea id="missionDesc" rows="2"></textarea><label>Recompensa em créditos</label><input id="missionReward" type="number" value="0"><button class="primary" id="addMission">Publicar missão</button></div>
+ </section>
+ <section id="tab-organizations" class="card hidden"><h2>ORGANIZAÇÕES</h2><div id="orgList"></div>
+  <div id="masterOrg" class="hidden"><label>Nova organização (mestre)</label><input id="orgName" placeholder="Nome"><label>Descrição</label><textarea id="orgDesc" rows="2"></textarea><button class="primary" id="addOrg">Cadastrar organização</button></div>
+ </section>
+ <section id="tab-account" class="card hidden"><h2>DADOS DA CONTA</h2><div id="accountInfo" class="muted small"></div><p class="small">Sua conta começa como jogador. A promoção de uma conta para mestre deve ser feita manualmente no painel seguro do Supabase pelo proprietário do projeto.</p></section>
+</section>
+<div id="globalMsg" class="notice hidden"></div>
+<footer>ATHENAS RPG • Plataforma em implantação • Acesso protegido por autenticação e políticas do banco</footer>
+</main>
+<script>
+let sb=null, currentUser=null, profile=null;
+const $=id=>document.getElementById(id);
+function msg(id,text,cls='muted'){const el=$(id);el.textContent=text;el.className='small '+cls}
+function show(id,on){$(id).classList.toggle('hidden',!on)}
+function cfg(){return {url:localStorage.getItem('athenas_url')||'',key:localStorage.getItem('athenas_key')||''}}
+function connect(){
+ const c=cfg(); if(!c.url||!c.key){show('setup',true);show('auth',false);return}
+ if(!window.supabase){msg('setupMsg','Não foi possível carregar a biblioteca. Verifique sua conexão.','error');return}
+ sb=window.supabase.createClient(c.url,c.key);
+ show('setup',false);show('auth',true);restoreSession();
+}
+async function restoreSession(){const {data}=await sb.auth.getSession();if(data.session)await enter(data.session.user)}
+async function enter(user){
+ currentUser=user;
+ const {data,error}=await sb.from('profiles').select('*').eq('id',user.id).single();
+ if(error){msg('authMsg','Não foi possível carregar seu perfil: '+error.message,'error');return}
+ profile=data;show('auth',false);show('app',true);
+ $('who').textContent='SESSÃO ATIVA';$('welcome').textContent='Bem-vindo, '+(profile.username||'Agente');
+ $('roleText').textContent=profile.role==='master'?'ACESSO: MESTRE':'ACESSO: JOGADOR';
+ $('accountInfo').textContent='Usuário: '+profile.username+' • E-mail: '+user.email+' • Perfil: '+profile.role;
+ show('masterMission',profile.role==='master');show('masterOrg',profile.role==='master');
+ await Promise.all([loadCharacters(),loadMissions(),loadOrganizations()]);
+}
+async function loadCharacters(){
+ const {data,error}=await sb.from('characters').select('*').order('created_at',{ascending:false});
+ if(error){$('charactersList').textContent=error.message;return}
+ $('charactersList').innerHTML=data.length?'':'<p>Nenhum personagem cadastrado.</p>';
+ data.forEach(c=>{const d=document.createElement('div');d.className='item';d.innerHTML='<b></b><div class="small muted"></div>';d.querySelector('b').textContent=c.name;d.querySelector('div').textContent='Nível '+c.level+' • Rank '+(c.rank||'—')+' • PE '+c.energy_points; $('charactersList').append(d)})
+}
+async function loadMissions(){const {data,error}=await sb.from('missions').select('*').order('created_at',{ascending:false});$('missionsList').innerHTML='';if(error){$('missionsList').textContent=error.message;return}if(!data.length){$('missionsList').textContent='Nenhuma missão publicada.';return}data.forEach(m=>{const d=document.createElement('div');d.className='item';const b=document.createElement('b');b.textContent=m.title;const p=document.createElement('p');p.textContent=(m.description||'')+' • Recompensa: '+m.reward+' créditos';d.append(b,p);$('missionsList').append(d)})}
+async function loadOrganizations(){const {data,error}=await sb.from('organizations').select('*').order('created_at',{ascending:false});$('orgList').innerHTML='';if(error){$('orgList').textContent=error.message;return}if(!data.length){$('orgList').textContent='Nenhuma organização cadastrada.';return}data.forEach(o=>{const d=document.createElement('div');d.className='item';const b=document.createElement('b');b.textContent=o.name;const p=document.createElement('p');p.textContent=o.description||'';d.append(b,p);$('orgList').append(d)})}
+$('connect').onclick=()=>{const u=$('url').value.trim(),k=$('key').value.trim();if(!u||!k){msg('setupMsg','Preencha os dois campos.','error');return}localStorage.setItem('athenas_url',u);localStorage.setItem('athenas_key',k);connect()};
+$('clearConfig').onclick=()=>{localStorage.removeItem('athenas_url');localStorage.removeItem('athenas_key');$('url').value='';$('key').value='';msg('setupMsg','Configuração removida.')};
+$('login').onclick=async()=>{const {error,data}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)msg('authMsg',error.message,'error');else await enter(data.user)};
+$('signup').onclick=async()=>{const {error,data}=await sb.auth.signUp({email:$('email').value.trim(),password:$('password').value,options:{data:{username:$('username').value.trim()||'Jogador'}}});if(error)msg('authMsg',error.message,'error');else if(data.session)await enter(data.user);else msg('authMsg','Cadastro criado. Confirme seu e-mail pelo link enviado para entrar.','success')};
+$('logout').onclick=async()=>{await sb.auth.signOut();currentUser=null;profile=null;show('app',false);show('auth',true);$('who').textContent='SEM SESSÃO'};
+$('addCharacter').onclick=async()=>{const name=$('charName').value.trim();if(!name){msg('charMsg','Informe o nome do personagem.','error');return}const {error}=await sb.from('characters').insert({owner_id:currentUser.id,name,rank:$('charRank').value.trim()||'E'});if(error)msg('charMsg',error.message,'error');else{$('charName').value='';msg('charMsg','Personagem criado.','success');loadCharacters()}};
+$('addMission').onclick=async()=>{const {error}=await sb.from('missions').insert({title:$('missionTitle').value.trim(),description:$('missionDesc').value.trim(),reward:Number($('missionReward').value)||0});if(error)alert(error.message);else{$('missionTitle').value='';$('missionDesc').value='';loadMissions()}};
+$('addOrg').onclick=async()=>{const {error}=await sb.from('organizations').insert({name:$('orgName').value.trim(),description:$('orgDesc').value.trim()});if(error)alert(error.message);else{$('orgName').value='';$('orgDesc').value='';loadOrganizations()}};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('primary'));b.classList.add('primary');['characters','missions','organizations','account'].forEach(t=>show('tab-'+t,t===b.dataset.tab))});
+const c=cfg();$('url').value=c.url;$('key').value=c.key;if(c.url&&c.key)connect();
+</script></body></html>
