@@ -79,6 +79,9 @@ body[data-rank=S] .avatar:not(.sm){box-shadow:0 0 0 3px #b794ff,0 0 28px #a46bff
 .stage canvas{width:100%;height:100%;touch-action:none;cursor:grab}
 .stage i{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 200px #000a;border:2px solid #fff9;pointer-events:none}
 input[type=range]{padding:0;accent-color:var(--olive)}
+#chatLog{max-height:52vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.msg{align-self:flex-start;max-width:85%;background:var(--p2);border-radius:14px;padding:10px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;border:1px solid var(--olive)}
 @media(min-width:860px){
  #app{display:grid;grid-template-columns:210px minmax(0,1fr);grid-template-rows:auto 1fr;gap:12px 20px;align-items:start}
  .nav{grid-row:1;flex-direction:column;top:76px;margin:0;padding:0;border:0;overflow:visible}
@@ -99,7 +102,7 @@ input[type=range]{padding:0;accent-color:var(--olive)}
 <section id="auth" class="panel hidden"><div class="eyebrow">IDENTIFICAÇÃO</div><h1>Acesso à plataforma</h1><div class="two"><div><label>E-mail</label><input id="email" type="email"></div><div><label>Senha</label><input id="password" type="password"></div></div><label>Nome de exibição (para cadastro)</label><input id="username" placeholder="Nome do agente"><button id="loginBtn">Entrar</button><button id="signupBtn">Criar conta</button><div id="authMsg" class="small"></div></section>
 <section id="app" class="hidden">
 <nav class="nav" id="nav">
-<button data-page="home" class="active">Perfil</button><button data-page="social">Social</button><button data-page="skills">Habilidades</button><button data-page="missions">Missões</button><button data-page="inventory">Inventário</button><button data-page="organizations">Organizações</button><button data-page="library">Biblioteca</button><button data-page="admin">Administração</button><button data-page="characters">Personagens</button>
+<button data-page="home" class="active">Perfil</button><button data-page="social">Social</button><button data-page="connections">Conexões</button><button data-page="skills">Habilidades</button><button data-page="missions">Missões</button><button data-page="inventory">Inventário</button><button data-page="organizations">Organizações</button><button data-page="library">Biblioteca</button><button data-page="admin">Administração</button><button data-page="characters">Personagens</button>
 </nav><div id="page"></div><div class="account"><div id="roleLine" class="small"></div><button class="secondary" id="logoutBtn">Sair</button></div>
 </section><div id="globalMsg" class="notice hidden"></div>
 <footer class="small" style="text-align:center;margin-top:30px">ATHENAS RPG • Plataforma comunitária • Proteção por autenticação e RLS</footer>
@@ -122,22 +125,25 @@ function defaults(){return {attributes:{Força:5,Agilidade:5,Inteligência:5,Ene
 function currentData(){return {...defaults(),...dataOf(active),attributes:{...defaults().attributes,...(dataOf(active).attributes||{})}}}
 function stat(label,val){return `<div class="stat"><span class="small">${label}</span><b>${esc(val)}</b></div>`}
 function head(k,t,d,action=''){return `<div class="row"><div><h1>${t}</h1><p>${d}</p></div>${action}</div>`}
-function render(){let f={home,characters:characterPage,social:socialPage,skills:skillPage,missions:missionPage,inventory:inventoryPage,organizations:orgPage,library:libraryPage,admin:adminPage};document.body.dataset.rank=active?(active.rank||currentData().rank):'';$('page').innerHTML=f[page]();document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));}
-function setPage(p){page=p;render();if(p==='social')loadSocial()}
+function render(){let f={home,characters:characterPage,social:socialPage,connections:connectionsPage,skills:skillPage,missions:missionPage,inventory:inventoryPage,organizations:orgPage,library:libraryPage,admin:adminPage};document.body.dataset.rank=active?(active.rank||currentData().rank):'';$('page').innerHTML=f[page]();document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));}
+function setPage(p){page=p;render();if(p==='social')loadSocial();if(p==='connections'){chat=null;npcForm=null;loadNpcs()}}
 async function saveSheet(patch){if(!active)throw Error('Selecione um personagem.');let d={...currentData(),...patch};let r=await db.from('characters').update({sheet_data:d}).eq('id',active.id).select('id');if(r.error)throw r.error;if(!r.data.length)throw Error('Nada foi salvo: sem permissão ou ficha inexistente.');active.sheet_data=d;notify('Ficha salva.');render()}
-const HOME_ORG='Organização Athenas';
+const HOME_ORGS=['Athenas - Artesão','Athenas'];
+const orgName=o=>o==='Organização Athenas'?'Athenas':(o||'');
+const rankPos=r=>{const i=RANKS.indexOf(r);return i<0?RANKS.length:i};
+const socialOrder=(a,b)=>(orgName(b.organization)===HOME_ORGS[0])-(orgName(a.organization)===HOME_ORGS[0])||rankPos(a.rank)-rankPos(b.rank)||a.name.localeCompare(b.name,'pt-BR');
 const RANKS=['S','A','B','C','D'];
 function rankOptions(current){const sel=RANKS.includes(current)?current:'D';return RANKS.map(r=>`<option ${r===sel?'selected':''}>${r}</option>`).join('')}
 const safePhoto=p=>String(p||'').startsWith('data:image/')?p:'';
 const avatar=(name,photo,cls='')=>safePhoto(photo)?`<img class="avatar ${cls}" src="${esc(photo)}" alt="Foto de ${esc(name)}">`:`<div class="avatar ${cls}" aria-hidden="true">${esc(String(name).trim().charAt(0).toUpperCase())}</div>`;
 let social=null,socialError='';
-async function loadSocial(){socialError='';const r=await db.rpc('social_characters');if(r.error){social=null;socialError=r.error.message}else social=r.data||[];if(page==='social')render()}
-function socialPage(){const h=head('','Social','Todos os personagens criados.');if(socialError)return h+`<div class="panel"><p class="err">Não foi possível carregar: ${esc(socialError)}</p><button onclick="loadSocial()">Tentar de novo</button></div>`;if(!social)return h+'<div class="panel">Carregando...</div>';return h+(social.length?`<div class="people">${social.map(c=>`<article class="person" data-rank="${esc(c.rank||'')}">${avatar(c.name,c.photo,'sm')}<div><h3>${esc(c.name)}</h3><div class="small">${esc(c.organization||'Sem organização')}</div><div class="chips"><span class="pill">Rank ${esc(c.rank||'-')}</span><span class="pill">Nível ${esc(c.level)}</span>${c.age?`<span class="pill">${esc(c.age)} anos</span>`:''}</div></div></article>`).join('')}</div>`:'<div class="panel">Nenhum personagem criado ainda.</div>')}
+async function loadSocial(){socialError='';const r=await db.rpc('social_characters');if(r.error){social=null;socialError=r.error.message}else social=(r.data||[]).sort(socialOrder);if(page==='social')render()}
+function socialPage(){const h=head('','Social','Todos os personagens criados.');if(socialError)return h+`<div class="panel"><p class="err">Não foi possível carregar: ${esc(socialError)}</p><button onclick="loadSocial()">Tentar de novo</button></div>`;if(!social)return h+'<div class="panel">Carregando...</div>';return h+(social.length?`<div class="people">${social.map(c=>`<article class="person" data-rank="${esc(c.rank||'')}">${avatar(c.name,c.photo,'sm')}<div><h3>${esc(c.name)}</h3><div class="small">${esc(orgName(c.organization)||'Sem organização')}</div><div class="chips"><span class="pill">Rank ${esc(c.rank||'-')}</span><span class="pill">Nível ${esc(c.level)}</span>${c.age?`<span class="pill">${esc(c.age)} anos</span>`:''}</div></div></article>`).join('')}</div>`:'<div class="panel">Nenhum personagem criado ainda.</div>')}
 let editProfile=false;
-function orgOptions(current){const names=[...new Set([HOME_ORG,...orgs.map(o=>o.name),current].filter(Boolean))];return `<option value="">Sem organização</option>`+names.map(n=>`<option value="${esc(n)}" ${n===current?'selected':''}>${esc(n)}</option>`).join('')}
+function orgOptions(value){const current=orgName(value);const names=[...new Set([...HOME_ORGS,...orgs.map(o=>orgName(o.name)),current].filter(Boolean))];return `<option value="">Sem organização</option>`+names.map(n=>`<option value="${esc(n)}" ${n===current?'selected':''}>${esc(n)}</option>`).join('')}
 function home(){
  if(!active)return `<section class="panel"><h1>Monte seu perfil</h1><p>Crie um personagem para escolher foto, rank e organização.</p><button onclick="newCharacter()">Criar personagem</button></section>`;
- const d=currentData(),photo=safePhoto(d.photo),org=active.organization||'',rank=active.rank||d.rank,level=active.level||1;
+ const d=currentData(),photo=safePhoto(d.photo),org=orgName(active.organization),rank=active.rank||d.rank,level=active.level||1;
  const fact=(k,v)=>`<div><dt>${k}</dt><dd>${esc(v===''||v==null?'Não informado':v)}</dd></div>`;
  const bar=(k,v,m)=>`<div class="small">${k} ${esc(v)}/${esc(m)}</div><div class="bar"><i style="width:${Math.max(0,100*v/Math.max(1,m))}%"></i></div>`;
  return (characters.length>1?`<select aria-label="Personagem" style="margin-bottom:12px" onchange="editProfile=false;chooseCharacter(this.value)">${characters.map(c=>`<option value="${c.id}" ${c.id===active.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`:'')
@@ -190,6 +196,41 @@ async function saveCrop(){
  if(await updateCharacter({sheet_data:{...currentData(),photo:crop.canvas.toDataURL('image/jpeg',.85)}},'Foto salva.')){closeCrop();render()}
 }
 async function removePhoto(){if(confirm('Remover a foto?')&&await updateCharacter({sheet_data:{...currentData(),photo:''}},'Foto removida.'))render()}
+let npcs=null,npcError='',chat=null,npcForm=null;
+async function loadNpcs(){npcError='';const r=await db.from('npcs').select('*').order('created_at',{ascending:true});if(r.error){npcs=null;npcError=r.error.message}else npcs=r.data||[];if(page==='connections')render()}
+function connectionsPage(){
+ if(chat)return chatView();
+ const h=head('','Conexões','Converse com personagens do mundo. As respostas são geradas por IA.',isMaster()?'<button onclick="editNpc(\'new\')">+ Novo NPC</button>':'');
+ if(npcError)return h+`<div class="panel"><p class="err">Não foi possível carregar: ${esc(npcError)}</p><button onclick="loadNpcs()">Tentar de novo</button></div>`;
+ if(!npcs)return h+'<div class="panel">Carregando...</div>';
+ return h+(npcForm?npcEditor():'')+(npcs.length?`<div class="people">${npcs.map(n=>`<article class="person">${avatar(n.name,'','sm')}<div><h3>${esc(n.name)}</h3><div class="small">${esc(n.role)}</div><p class="small">Função: ${esc(n.npc_function)}${n.active?'':' (oculto)'}</p><button onclick="openChat('${n.id}')">Conversar</button>${isMaster()?`<button class="secondary" onclick="editNpc('${n.id}')">Editar</button><button class="danger" onclick="deleteNpc('${n.id}')">Excluir</button>`:''}</div></article>`).join('')}</div>`:'<div class="panel">Nenhuma conexão disponível.</div>')
+}
+async function openChat(id){chat={id,messages:null,draft:'',busy:false,error:''};render();await loadChat()}
+async function loadChat(){const c=chat;const r=await db.from('npc_messages').select('sender,content,id').eq('npc_id',c.id).order('id',{ascending:true});if(r.error)c.error=r.error.message;else{c.messages=r.data||[];c.error=''}if(chat===c&&page==='connections'){render();scrollChat()}}
+function scrollChat(){const l=$('chatLog');if(l)l.scrollTop=l.scrollHeight}
+function chatView(){
+ const n=npcs.find(x=>x.id===chat.id),msgs=chat.messages;
+ return `<button class="secondary" onclick="chat=null;render()">Voltar</button><section class="panel" style="margin-top:10px"><h2>${esc(n.name)}</h2><p class="small">${esc(n.role)}. ${esc(n.description||'')}</p><div id="chatLog">${!msgs?'<p>Carregando...</p>':msgs.map(m=>`<div class="msg ${m.sender==='user'?'me':''}">${esc(m.content)}</div>`).join('')||'<p>Comece a conversa.</p>'}${chat.busy?`<div class="msg me">${esc(chat.draft)}</div><p class="small">${esc(n.name)} está respondendo...</p>`:''}</div>${chat.error?`<p class="err">${esc(chat.error)}</p>`:''}<label for="chatInput">Sua mensagem</label><textarea id="chatInput" maxlength="800" oninput="chat.draft=this.value" ${chat.busy?'disabled':''}>${chat.busy?'':esc(chat.draft)}</textarea><button onclick="sendMessage()" ${chat.busy?'disabled':''}>Enviar</button></section>`
+}
+async function sendMessage(){
+ const c=chat;if(c.busy||!c.draft.trim())return;c.busy=true;c.error='';render();scrollChat();
+ const r=await db.functions.invoke('npc-chat',{body:{npc_id:c.id,message:c.draft.trim()}});
+ if(r.error){let m=r.error.message;try{m=(await r.error.context.json()).error||m}catch(e){}c.error=m}
+ else{c.draft='';await loadChat()}
+ c.busy=false;if(chat===c&&page==='connections'){render();scrollChat()}
+}
+async function editNpc(id){let persona='';if(id!=='new'){const r=await db.from('npc_secrets').select('persona').eq('npc_id',id).maybeSingle();if(r.error){notify(r.error.message,true);return}persona=r.data?.persona||''}npcForm={id,persona};render();$('n_name').focus()}
+function npcEditor(){const n=npcs.find(x=>x.id===npcForm.id)||{active:true};const f=(id,l,v)=>`<div><label for="${id}">${l}</label><input id="${id}" value="${esc(v||'')}"></div>`;return `<section class="panel"><h2>${npcForm.id==='new'?'Novo NPC':'Editar NPC'}</h2><div class="grid">${f('n_name','Nome',n.name)}${f('n_role','Papel no mundo',n.role)}${f('n_function','Função',n.npc_function)}${f('n_desc','Descrição visível',n.description)}</div><label for="n_persona">Personalidade e segredos (só o mestre vê)</label><textarea id="n_persona">${esc(npcForm.persona)}</textarea><label for="n_active">Visibilidade</label><select id="n_active"><option value="1">Visível aos jogadores</option><option value="0" ${n.active?'':'selected'}>Oculto</option></select><button onclick="saveNpc()">Salvar NPC</button><button class="secondary" onclick="npcForm=null;render()">Cancelar</button></section>`}
+async function saveNpc(){
+ const row={name:$('n_name').value.trim(),role:$('n_role').value.trim(),npc_function:$('n_function').value.trim(),description:$('n_desc').value.trim(),active:$('n_active').value==='1'},persona=$('n_persona').value;
+ if(!row.name||!row.role||!row.npc_function){notify('Preencha nome, papel e função.',true);return}
+ const q=npcForm.id==='new'?db.from('npcs').insert(row):db.from('npcs').update(row).eq('id',npcForm.id);
+ const r=await q.select('id');if(r.error||!r.data.length){notify(r.error?.message||'Nada foi salvo: sem permissão.',true);return}
+ npcForm.id=r.data[0].id;
+ const s=await db.from('npc_secrets').upsert({npc_id:npcForm.id,persona}).select('npc_id');if(s.error||!s.data.length){notify('NPC salvo, mas a personalidade não: '+(s.error?.message||'sem permissão'),true);return}
+ npcForm=null;notify('NPC salvo.');await loadNpcs()
+}
+async function deleteNpc(id){if(!confirm('Excluir este NPC e todas as conversas com ele?'))return;const r=await db.from('npcs').delete().eq('id',id).select('id');if(r.error||!r.data.length){notify(r.error?.message||'Nada foi excluído: sem permissão.',true);return}notify('NPC excluído.');await loadNpcs()}
 function characterPage(){let d=currentData();return head('ARQUIVO PESSOAL','Personagens','Crie, selecione e administre fichas de personagens.',`<button onclick="newCharacter()">+ Novo personagem</button>`)+`<div class="panel"><label>Personagem selecionado</label><select id="activeSelect" onchange="chooseCharacter(this.value)">${characters.map(c=>`<option value="${c.id}" ${active?.id===c.id?'selected':''}>${esc(c.name)} — nível ${c.level||1}</option>`).join('')}</select>${characters.length?'': '<p>Você ainda não possui personagens.</p>'}</div>${active?`<div class="two"><section class="panel"><h2>IDENTIFICAÇÃO E PROGRESSÃO</h2><div class="grid"><div><label>Nome</label><input id="f_name" value="${esc(active.name)}"></div><div><label>Organização</label><select id="f_org">${orgOptions(active.organization||'')}</select></div><div><label>Patente / Rank</label><select id="f_rank">${rankOptions(active.rank||d.rank)}</select></div><div><label>Nível (1–50)</label><input id="f_level" type="number" min="1" max="50" value="${active.level||1}"></div><div><label>Experiência</label><input id="f_xp" type="number" value="${d.xp}"></div><div><label>Créditos</label><input id="f_credits" type="number" value="${d.credits}"></div></div><button onclick="saveIdentity()">Salvar identificação</button></section><section class="panel"><h2>RECURSOS</h2><div class="grid"><div><label>PV atual</label><input id="f_pv" type="number" value="${d.pv}"></div><div><label>PV máximo</label><input id="f_pvm" type="number" value="${d.pvMax}"></div><div><label>PE atual</label><input id="f_pe" type="number" value="${d.pe}"></div><div><label>Reserva fixa de PE</label><input id="f_pem" type="number" value="${d.peMax}"></div></div><p class="small">A reserva máxima de PE não aumenta automaticamente com o nível. Energia influencia o custo das habilidades.</p><button onclick="saveResources()">Salvar recursos</button></section></div><section class="panel"><h2>ATRIBUTOS</h2><div class="grid">${Object.entries(d.attributes).map(([k,v])=>`<div><label>${k}</label><input id="attr_${k}" type="number" min="0" value="${v}"></div>`).join('')}</div><button onclick="saveAttributes()">Salvar atributos</button></section><section class="panel"><h2>ANOTAÇÕES E CONDIÇÕES</h2><label>Anotações</label><textarea id="f_notes">${esc(d.notes)}</textarea><label>Condições (separe por vírgula)</label><input id="f_conditions" value="${esc((d.conditions||[]).join(', '))}"><button onclick="saveNotes()">Salvar anotações</button></section>${isMaster()?`<section class="panel"><h2>CONTROLE DO MESTRE</h2><p class="small">Você pode ajustar o nível e os recursos do personagem selecionado.</p><button class="danger" onclick="deleteCharacter()">Excluir personagem selecionado</button></section>`:''}`:'<div class="panel"><p>Crie um personagem para habilitar sua ficha.</p></div>'}`}
 async function newCharacter(){let n=prompt('Nome do personagem:');if(!n?.trim())return;let r=await db.from('characters').insert({owner_id:user.id,name:n.trim(),rank:'D',level:1,sheet_data:defaults()}).select().single();if(r.error){notify(r.error.message,true);return}await reloadAll();active=characters.find(c=>c.id===r.data.id)||r.data;render()}
 function chooseCharacter(id){active=characters.find(c=>c.id===id)||null;render()}
