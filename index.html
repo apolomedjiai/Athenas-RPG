@@ -2,76 +2,90 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#10140f"><title>ATHENAS RPG | Central de Operações</title>
+<meta name="theme-color" content="#111216"><title>ATHENAS RPG | Central de Operações</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#10140f;--p:#1a2019;--p2:#222a21;--line:#323c30;--txt:#e9ebe3;--muted:#9da796;--olive:#8a9a5b;--khaki:#d6cd9f;--red:#d98c83}
+:root{--bg:#111216;--p:#1b1d22;--p2:#272930;--line:#31343c;--txt:#f4f4f6;--muted:#a8abb4;--olive:#83c278;--khaki:#f4f4f6;--red:#ff9c93;--tint:transparent}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 Barlow,system-ui,sans-serif;-webkit-text-size-adjust:100%}
-h1,h2,h3,.brand{font-family:'Barlow Condensed',Barlow,system-ui,sans-serif;line-height:1.15}
-h1{font-size:28px;margin:0}h2{font-size:21px;margin:0 0 14px;color:var(--khaki)}h3{font-size:18px;margin:0 0 6px}
+body{margin:0;background:radial-gradient(ellipse 100% 420px at 60% 0,var(--tint),transparent),var(--bg);background-repeat:no-repeat;color:var(--txt);font:16px/1.5 Barlow,system-ui,sans-serif;-webkit-text-size-adjust:100%;min-height:100vh}
+h1,h2,h3{line-height:1.2}h1{font-size:28px;margin:0 0 4px}h2{font-size:20px;margin:0 0 12px}h3{font-size:17px;margin:0 0 4px}
 p{color:var(--muted);margin:6px 0 10px}.muted{color:var(--muted)}.small{font-size:13px;color:var(--muted)}
-header{position:sticky;top:0;z-index:10;height:60px;display:flex;justify-content:space-between;align-items:center;padding:0 16px;background:var(--bg);border-bottom:1px solid var(--line)}
-.brand{font-size:22px;font-weight:700;letter-spacing:1px}.brand small{display:block;font:400 12px Barlow,system-ui,sans-serif;letter-spacing:0;color:var(--muted)}
-.wrap{max-width:1120px;margin:auto;padding:16px 12px 90px}
-.panel{background:var(--p);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 14px}
+header{position:sticky;top:0;z-index:10;height:56px;display:flex;gap:14px;align-items:center;padding:0 14px;background:#111216;border-bottom:1px solid var(--line)}
+.brand{font:700 26px 'Barlow Condensed',sans-serif;letter-spacing:2px;white-space:nowrap}.brand small{display:none}
+#search{flex:1;max-width:520px;margin:0 auto;min-height:36px;padding:6px 14px;border-radius:8px}
+#sessionLabel{display:none}
+.wrap{max-width:1360px;margin:auto;padding:14px 12px 90px}
+.panel{background:var(--p);border-radius:12px;padding:18px;margin:0 0 14px}
 label{display:block;color:var(--muted);font-size:13px;margin:12px 0 4px}
-input,select,textarea{width:100%;min-height:44px;padding:10px 12px;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:9px;font:inherit}
-textarea{min-height:96px}
-button{min-height:42px;background:var(--olive);color:#11160c;border:1px solid var(--olive);border-radius:999px;padding:8px 18px;margin:10px 6px 0 0;font:600 15px Barlow,system-ui,sans-serif;cursor:pointer}
+input,select,textarea{width:100%;min-height:44px;padding:10px 12px;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:8px;font:inherit}
+textarea{min-height:90px}
+button,label.btn{min-height:40px;background:var(--olive);color:#101114;border:1px solid var(--olive);border-radius:8px;padding:7px 16px;margin:10px 6px 0 0;font:600 15px Barlow,system-ui,sans-serif;cursor:pointer}
 button:hover{filter:brightness(1.12)}
-button.secondary{background:transparent;color:var(--txt);border-color:var(--olive)}
-button.danger{background:transparent;color:var(--red);border-color:#74433e}
+button.secondary,label.btn{background:var(--p2);color:var(--txt);border-color:var(--p2)}
+button.danger{background:transparent;color:var(--red);border-color:var(--line)}
 button:disabled{opacity:.4;cursor:not-allowed}
-:focus-visible{outline:2px solid var(--khaki);outline-offset:2px}
-.nav{position:sticky;top:60px;z-index:9;display:flex;gap:4px;overflow-x:auto;background:var(--bg);margin:-16px -12px 14px;padding:8px 12px;border-bottom:1px solid var(--line);scrollbar-width:none}
-.nav button{flex:none;margin:0;background:transparent;border-color:transparent;color:var(--muted)}
-.nav button.active{background:var(--p2);border-color:var(--olive);color:var(--txt)}
+:focus-visible{outline:2px solid var(--olive);outline-offset:2px}
+.nav{position:sticky;top:56px;z-index:9;display:flex;gap:4px;overflow-x:auto;background:#111216;margin:-14px -12px 14px;padding:8px 12px;border-bottom:1px solid var(--line);scrollbar-width:none}
+.nav button{flex:none;display:flex;align-items:center;gap:12px;margin:0;background:transparent;border-color:transparent;color:var(--txt)}
+.nav button.active{background:var(--p2)}
+.nav svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav button[hidden]{display:none}
+.nav .badge{background:var(--olive);color:#101114;border-radius:99px;font-size:12px;padding:0 7px;margin-left:auto}
+#me{display:none}
 #page{min-width:0}
-.account{margin-top:8px;text-align:center}
+.account{margin-top:12px;text-align:center}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}
 .two{display:grid;grid-template-columns:1fr;gap:0 14px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:14px}
-.stat{background:var(--p);border:1px solid var(--line);padding:12px 14px;border-radius:10px}
-.stat b{display:block;font:700 26px 'Barlow Condensed',sans-serif;overflow-wrap:anywhere}
+.stat{background:var(--p);padding:12px 14px;border-radius:10px}
+.stat b{display:block;font-size:24px;overflow-wrap:anywhere}
 .row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px}
 .entry{padding:14px;background:var(--p2);border-radius:10px;margin:8px 0;overflow-wrap:anywhere}
 .tree{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 12px}
 .skill{padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--p2);margin:8px 0}
 .skill.lock{opacity:.6}
-.tag{font-size:13px;color:var(--khaki)}
-.pill{display:inline-block;padding:3px 12px;border:1px solid var(--olive);border-radius:999px;font-size:13px;color:var(--khaki)}
+.tag{font-size:13px;color:var(--olive)}
+.pill{display:inline-block;padding:2px 11px;background:var(--p2);border:1px solid var(--olive);border-radius:99px;font-size:13px}
 .notice{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--p2)}
-.err{color:#ffb4ab}.ok{color:#cfe3a6}.hidden{display:none!important}
+.err{color:var(--red)}.ok{color:#bde6b3}.hidden{display:none!important}
 .bar{height:8px;background:var(--bg);border-radius:9px;overflow:hidden;margin:4px 0 12px}.bar i{display:block;height:100%;max-width:100%;background:var(--olive)}
 #globalMsg{position:fixed;left:12px;right:12px;bottom:12px;max-width:600px;margin:auto;z-index:20;box-shadow:0 8px 24px #0009}
+/* amizades */
+.friends{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 10px;margin-bottom:10px}
+.friends button{flex:none;width:82px;margin:0;padding:0;background:none;border:0;color:var(--txt);font-size:13px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.friends span{max-width:82px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.friends .avatar.sm{width:76px;height:76px;font-size:30px}
+.friends .plus{width:76px;height:76px;border-radius:50%;background:var(--p2);display:grid;place-items:center;font-size:34px}
 /* perfil */
 .profile{padding:0;overflow:hidden}
-.cover{height:120px;background-color:color-mix(in srgb,var(--olive) 30%,var(--bg));background-image:repeating-radial-gradient(ellipse 140% 90% at 85% 0,transparent 0 17px,color-mix(in srgb,var(--olive) 45%,transparent) 17px 18px),repeating-radial-gradient(ellipse 90% 140% at 5% 110%,transparent 0 23px,#d6cd9f22 23px 24px)}
+.cover{height:110px;background:linear-gradient(115deg,color-mix(in srgb,var(--c,var(--olive)) 55%,#111216),#1b1d22 80%)}
 .pbody{padding:0 18px 18px}
-.avatar{width:128px;height:128px;border-radius:50%;border:4px solid var(--p);background:var(--p2);margin-top:-64px;object-fit:cover;display:grid;place-items:center;font:700 52px 'Barlow Condensed',sans-serif;color:var(--khaki)}
-.pname{margin:10px 0 2px;font-size:32px;overflow-wrap:anywhere}
+.avatar{width:128px;height:128px;border-radius:50%;border:4px solid var(--p);background:var(--p2);margin-top:-64px;object-fit:cover;display:grid;place-items:center;font:700 48px 'Barlow Condensed',sans-serif;color:var(--txt);flex:none}
+.avatar.sm{width:56px;height:56px;margin:0;font-size:24px;border-width:2px;border-color:var(--c,var(--line))}
+.avatar.xs{width:30px;height:30px;margin:0;font-size:14px;border:0}
+.pname{margin:10px 0 2px;font-size:30px;overflow-wrap:anywhere}
 .headline{font-size:17px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}
 .filebtn{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
-label.btn{display:inline-flex;align-items:center;min-height:42px;border:1px solid var(--olive);border-radius:999px;padding:8px 18px;margin:10px 6px 0 0;color:var(--txt);font-weight:600;font-size:15px;cursor:pointer}
-.filebtn:focus-visible+label{outline:2px solid var(--khaki)}
+label.btn{display:inline-flex;align-items:center}
+.filebtn:focus-visible+label{outline:2px solid var(--olive)}
 .facts{margin:0}.facts div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line)}.facts div:last-child{border:0}
 .facts dt{color:var(--muted)}.facts dd{margin:0;text-align:right;overflow-wrap:anywhere;min-width:0}
 /* rank */
-body[data-rank=S]{--bg:#140b24;--p:#22143a;--p2:#2d1b4d;--line:#4b3275;--olive:#b794ff;--khaki:#f0ddff;--muted:#bcaed4;background:radial-gradient(ellipse 90% 500px at 50% 0,#5b2a9e88,transparent),var(--bg)}
-body[data-rank=A]{--bg:#17130a;--p:#251f10;--p2:#312915;--line:#56471f;--olive:#e3bd52;--khaki:#f5dc8e;--muted:#b9ae90}
-body[data-rank=B]{--bg:#1a0c0c;--p:#2a1414;--p2:#371a1a;--line:#5c2b29;--olive:#ef7f74;--khaki:#ffc2b8;--muted:#c2a3a0}
-body[data-rank=C]{--bg:#0a121d;--p:#121f31;--p2:#182a41;--line:#29456a;--olive:#72ade9;--khaki:#bcdcff;--muted:#9bacc1}
-body[data-rank=D]{--bg:#0c150d;--p:#152317;--p2:#1c2e1f;--line:#304d35;--olive:#83c278;--khaki:#c6e8bd;--muted:#9bae99}
-body[data-rank=S] .avatar:not(.sm){box-shadow:0 0 0 3px #b794ff,0 0 28px #a46bffaa}
+body[data-rank=S]{--olive:#b794ff;--tint:#6b32bd99;--p:#1f1a2e;--p2:#2e2545;--line:#453763}
+body[data-rank=A]{--olive:#e3bd52;--tint:#8a6a1466}
+body[data-rank=B]{--olive:#ef7f74;--tint:#8f2a2366}
+body[data-rank=C]{--olive:#72ade9;--tint:#1f4f8566}
+body[data-rank=D]{--olive:#83c278;--tint:#2f6b2a55}
+body[data-rank=S] .profile .avatar{box-shadow:0 0 0 3px #b794ff,0 0 28px #a46bffaa}
+[data-rank=S]{--c:#b794ff}[data-rank=A]{--c:#e3bd52}[data-rank=B]{--c:#ef7f74}[data-rank=C]{--c:#72ade9}[data-rank=D]{--c:#83c278}
 /* social */
 .people{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
-.person{display:flex;gap:14px;align-items:center;padding:14px;border-radius:14px;border:1px solid var(--c,var(--line));border-left-width:6px;background:var(--p);min-width:0;overflow-wrap:anywhere}
+.person{display:flex;gap:14px;align-items:center;padding:14px;margin:0;width:100%;text-align:left;border-radius:12px;border:1px solid var(--line);border-left:5px solid var(--c,var(--line));background:var(--p);color:var(--txt);overflow-wrap:anywhere}
 .person>div:last-child{min-width:0}.person h3{margin:0}
-.person[data-rank=S]{--c:#b794ff;background:linear-gradient(120deg,#3a2066,var(--p) 70%)}.person[data-rank=A]{--c:#e3bd52}.person[data-rank=B]{--c:#ef7f74}.person[data-rank=C]{--c:#72ade9}.person[data-rank=D]{--c:#83c278}
-.avatar.sm{width:64px;height:64px;margin:0;font-size:28px;border-width:2px;border-color:var(--c,var(--line));flex:none}
+.post{display:flex;gap:10px;margin:12px 0;overflow-wrap:anywhere}.post>div:last-child{min-width:0;white-space:pre-wrap}
+.link{background:none;border:0;color:var(--muted);min-height:0;padding:0;margin:0 0 0 8px;font-size:13px;text-decoration:underline}
 /* recorte */
 .modal{position:fixed;inset:0;z-index:30;background:#000c;display:flex;overflow:auto;padding:12px}
 .modal .panel{width:100%;max-width:370px;margin:auto}
@@ -79,19 +93,41 @@ body[data-rank=S] .avatar:not(.sm){box-shadow:0 0 0 3px #b794ff,0 0 28px #a46bff
 .stage canvas{width:100%;height:100%;touch-action:none;cursor:grab}
 .stage i{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 200px #000a;border:2px solid #fff9;pointer-events:none}
 input[type=range]{padding:0;accent-color:var(--olive)}
-#chatLog{max-height:52vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin:10px 0}
-.msg{align-self:flex-start;max-width:85%;background:var(--p2);border-radius:14px;padding:10px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
-.msg.me{align-self:flex-end;border:1px solid var(--olive)}
+/* conexões: tela clara de mensagens */
+.dm{--bg:#fff;--p:#fff;--p2:#efefef;--line:#e2e2e2;--txt:#111;--muted:#6f6f76;--olive:#4a55f0;--red:#c0362c;background:#fff;color:var(--txt);border-radius:16px;padding:14px;max-width:760px;margin:0 auto}
+.dm button{color:#fff;border-radius:99px}.dm button.secondary,.dm label.btn{color:var(--txt)}.dm button.danger{color:var(--red)}
+.dm .panel{border:1px solid var(--line)}
+.dm .inbox{display:flex;gap:12px;align-items:center;width:100%;margin:0;padding:10px 4px;background:none;border:0;border-radius:10px;color:var(--txt);text-align:left}
+.dm .inbox:hover{background:#f6f6f6;filter:none}
+.inbox>div{min-width:0;flex:1}.inbox b{display:block}.inbox .small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chathead{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.chathead>div{flex:1;min-width:0}.dm .chathead button{margin:0}
+.dm .chathead .back{background:none;border:0;color:var(--txt);font-size:30px;padding:0 6px}
+.avatar.sm{flex:none}
+#chatLog{height:52vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:12px 0}
+.line{display:flex;gap:8px;align-items:flex-end}.line.me{justify-content:flex-end}
+.msg{max-width:78%;background:var(--p2);border-radius:20px;padding:9px 15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.me .msg{background:var(--olive);color:#fff}
+.composer{display:flex;gap:6px;align-items:flex-end;border:1px solid var(--line);border-radius:26px;padding:4px 6px 4px 14px}
+.composer textarea{border:0;min-height:40px;height:40px;padding:8px 0;resize:none;outline:0}
+.composer:focus-within{border-color:var(--olive)}.dm .composer button{margin:0}
+@media(max-width:600px){.brand{font-size:20px;letter-spacing:1px}}
 @media(min-width:860px){
- #app{display:grid;grid-template-columns:210px minmax(0,1fr);grid-template-rows:auto 1fr;gap:12px 20px;align-items:start}
- .nav{grid-row:1;flex-direction:column;top:76px;margin:0;padding:0;border:0;overflow:visible}
- .nav button{text-align:left}
- #page{grid-column:2;grid-row:1/span 2}.account{grid-column:1;grid-row:2;align-self:start}
- .two{grid-template-columns:1fr 1fr}.cover{height:170px}.pbody{padding:0 26px 22px}
+ header{padding:0 20px}.brand{width:220px}
+ .wrap{max-width:none;margin:0;padding:0 24px 60px 0}
+ #app{display:grid;grid-template-columns:240px minmax(0,1fr);gap:0 28px}
+ .side{border-right:1px solid var(--line);min-height:calc(100vh - 56px);padding:14px 12px}
+ .side>div.stick{position:sticky;top:70px}
+ #me{display:flex;gap:10px;align-items:center;margin-bottom:14px;overflow-wrap:anywhere}#me>div{min-width:0}
+ .nav{position:static;flex-direction:column;margin:0;padding:0;border:0;background:none;overflow:visible}
+ .nav button{text-align:left;width:100%}
+ #page{padding-top:22px;max-width:1100px}
+ #setup,#auth{max-width:640px;margin:40px auto}
+ .two{grid-template-columns:1fr 1fr}.cover{height:150px}.pbody{padding:0 26px 22px}
 }
 </style></head>
 <body>
-<header><div class="brand">ATHENAS RPG<small>Central de operações</small></div><div id="sessionLabel" class="small">AMBIENTE NÃO CONECTADO</div></header>
+<header><div class="brand">ATHENAS RPG<small>Central de operações</small></div><input id="search" class="hidden" type="search" placeholder="Pesquisar" aria-label="Pesquisar personagens"><div id="sessionLabel" class="small">AMBIENTE NÃO CONECTADO</div></header>
 <main class="wrap">
 <section id="setup" class="panel">
 <div class="eyebrow">CONFIGURAÇÃO DO PROJETO</div><h1>Conectar ao Athenas</h1><p>Use a URL do projeto e a chave Publishable do Supabase. Nunca coloque a Secret key ou service_role no navegador.</p>
@@ -101,9 +137,9 @@ input[type=range]{padding:0;accent-color:var(--olive)}
 </section>
 <section id="auth" class="panel hidden"><div class="eyebrow">IDENTIFICAÇÃO</div><h1>Acesso à plataforma</h1><div class="two"><div><label>E-mail</label><input id="email" type="email"></div><div><label>Senha</label><input id="password" type="password"></div></div><label>Nome de exibição (para cadastro)</label><input id="username" placeholder="Nome do agente"><button id="loginBtn">Entrar</button><button id="signupBtn">Criar conta</button><div id="authMsg" class="small"></div></section>
 <section id="app" class="hidden">
-<nav class="nav" id="nav">
+<div class="side"><div class="stick"><div id="me"></div><nav class="nav" id="nav">
 <button data-page="home" class="active">Perfil</button><button data-page="social">Social</button><button data-page="connections">Conexões</button><button data-page="skills">Habilidades</button><button data-page="missions">Missões</button><button data-page="inventory">Inventário</button><button data-page="organizations">Organizações</button><button data-page="library">Biblioteca</button><button data-page="admin">Administração</button><button data-page="characters">Personagens</button>
-</nav><div id="page"></div><div class="account"><div id="roleLine" class="small"></div><button class="secondary" id="logoutBtn">Sair</button></div>
+</nav></div></div><div><div id="page"></div><div class="account"><div id="roleLine" class="small"></div><button class="secondary" id="logoutBtn">Sair</button></div></div>
 </section><div id="globalMsg" class="notice hidden"></div>
 <footer class="small" style="text-align:center;margin-top:30px">ATHENAS RPG • Plataforma comunitária • Proteção por autenticação e RLS</footer>
 </main>
@@ -116,7 +152,7 @@ function show(id,v){$(id).classList.toggle('hidden',!v)}
 let msgTimer;
 function notify(t,err=false){clearTimeout(msgTimer);$('globalMsg').textContent=t;$('globalMsg').className='notice '+(err?'err':'ok');msgTimer=setTimeout(()=>show('globalMsg',false),err?10000:4000)}
 async function connect(){let c=cfg();if(!c.url||!c.key){show('setup',true);return}if(!window.supabase){say('setupMsg','Biblioteca Supabase não carregou. Verifique a internet.','err');return}db=window.supabase.createClient(c.url,c.key);show('setup',false);show('auth',true);let {data}=await db.auth.getSession();if(data.session)await enter(data.session.user)}
-async function enter(u){user=u;let r=await db.from('profiles').select('*').eq('id',u.id).single();if(r.error){say('authMsg','Erro ao carregar perfil: '+r.error.message,'err');return}profile=r.data;show('auth',false);show('app',true);$('sessionLabel').textContent='SESSÃO ATIVA';$('roleLine').textContent=(isMaster()?'ACESSO: MESTRE':'ACESSO: JOGADOR')+' • '+u.email;await reloadAll();render()}
+async function enter(u){user=u;let r=await db.from('profiles').select('*').eq('id',u.id).single();if(r.error){say('authMsg','Erro ao carregar perfil: '+r.error.message,'err');return}profile=r.data;show('auth',false);show('app',true);$('sessionLabel').textContent='SESSÃO ATIVA';$('roleLine').textContent=(isMaster()?'ACESSO: MESTRE':'ACESSO: JOGADOR')+' • '+u.email;await reloadAll();show('search',true);document.querySelector('#nav [data-page=skills]').hidden=!isMaster();render();await loadSocial()}
 function isMaster(){return profile?.role==='master'}
 async function get(table,order='created_at'){let q=db.from(table).select('*');if(order)q=q.order(order,{ascending:false});let r=await q;if(r.error)throw r.error;return r.data||[]}
 async function reloadAll(){const fail=[];const load=async(t,prev)=>{try{return await get(t)}catch(e){fail.push(t+': '+e.message);return prev}};characters=await load('characters',characters);missions=await load('missions',missions);orgs=await load('organizations',orgs);items=await load('inventory',items);active=characters.find(c=>c.id===active?.id)||characters.find(c=>c.owner_id===user.id)||characters[0]||null;if(fail.length)notify('Falha ao carregar: '+fail.join(' | '),true)}
@@ -125,8 +161,15 @@ function defaults(){return {attributes:{Força:5,Agilidade:5,Inteligência:5,Ene
 function currentData(){return {...defaults(),...dataOf(active),attributes:{...defaults().attributes,...(dataOf(active).attributes||{})}}}
 function stat(label,val){return `<div class="stat"><span class="small">${label}</span><b>${esc(val)}</b></div>`}
 function head(k,t,d,action=''){return `<div class="row"><div><h1>${t}</h1><p>${d}</p></div>${action}</div>`}
-function render(){let f={home,characters:characterPage,social:socialPage,connections:connectionsPage,skills:skillPage,missions:missionPage,inventory:inventoryPage,organizations:orgPage,library:libraryPage,admin:adminPage};document.body.dataset.rank=active?(active.rank||currentData().rank):'';$('page').innerHTML=f[page]();document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));}
-function setPage(p){page=p;render();if(p==='social')loadSocial();if(p==='connections'){chat=null;npcForm=null;loadNpcs()}}
+const ICONS={home:'M4 11l8-7 8 7v9h-5v-6H9v6H4z',social:'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM3 20c0-4 3-6 6-6s6 2 6 6M16 5a3 3 0 010 6M17 14c3 0 4 3 4 6',connections:'M4 5h16v11H9l-5 4z',skills:'M12 3v6M12 9l-6 6M12 9l6 6M6 18v.1M18 18v.1M12 3v.1',missions:'M5 21V4h13l-3 4 3 4H5',inventory:'M4 8h16v12H4zM9 8V4h6v4M4 13h16',organizations:'M3 21h18M5 21V7l7-4 7 4v14M10 12h4M10 16h4',library:'M5 4h6v16H5zM13 4h6v16h-6z',admin:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',characters:'M12 12a4 4 0 100-8 4 4 0 000 8zM5 21c0-4 3-7 7-7s7 3 7 7'};
+document.querySelectorAll('#nav button').forEach(b=>b.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[b.dataset.page]}"/></svg>`));
+function chrome(){
+ const me=myChar(),d=me?{...dataOf(me)}:{};
+ $('me').innerHTML=me?`${avatar(me.name,d.photo,'sm')}<div><b>${esc(me.name)}</b><div class="small">Rank ${esc(me.rank||'D')}, nível ${esc(me.level||1)}</div></div>`:'';
+ const b=document.querySelector('#nav [data-page=home]'),n=pending().length;b.querySelector('.badge')?.remove();if(n)b.insertAdjacentHTML('beforeend',`<span class="badge" title="Pedidos de amizade">${n}</span>`);
+}
+function render(){if(page==='skills'&&!isMaster())page='home';chrome();let f={home,characters:characterPage,social:socialPage,connections:connectionsPage,skills:skillPage,missions:missionPage,inventory:inventoryPage,organizations:orgPage,library:libraryPage,admin:adminPage};document.body.dataset.rank=active?(active.rank||currentData().rank):'';$('page').innerHTML=f[page]();document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));}
+function setPage(p){page=p;viewing=null;query='';$('search').value='';render();if(p==='social'||p==='home')loadSocial();if(p==='connections'){chat=null;npcForm=null;loadNpcs()}}
 async function saveSheet(patch){if(!active)throw Error('Selecione um personagem.');let d={...currentData(),...patch};let r=await db.from('characters').update({sheet_data:d}).eq('id',active.id).select('id');if(r.error)throw r.error;if(!r.data.length)throw Error('Nada foi salvo: sem permissão ou ficha inexistente.');active.sheet_data=d;notify('Ficha salva.');render()}
 const HOME_ORGS=['Athenas - Artesão','Athenas'];
 const orgName=o=>o==='Organização Athenas'?'Athenas':(o||'');
@@ -136,9 +179,58 @@ const RANKS=['S','A','B','C','D'];
 function rankOptions(current){const sel=RANKS.includes(current)?current:'D';return RANKS.map(r=>`<option ${r===sel?'selected':''}>${r}</option>`).join('')}
 const safePhoto=p=>String(p||'').startsWith('data:image/')?p:'';
 const avatar=(name,photo,cls='')=>safePhoto(photo)?`<img class="avatar ${cls}" src="${esc(photo)}" alt="Foto de ${esc(name)}">`:`<div class="avatar ${cls}" aria-hidden="true">${esc(String(name).trim().charAt(0).toUpperCase())}</div>`;
-let social=null,socialError='';
-async function loadSocial(){socialError='';const r=await db.rpc('social_characters');if(r.error){social=null;socialError=r.error.message}else social=(r.data||[]).sort(socialOrder);if(page==='social')render()}
-function socialPage(){const h=head('','Social','Todos os personagens criados.');if(socialError)return h+`<div class="panel"><p class="err">Não foi possível carregar: ${esc(socialError)}</p><button onclick="loadSocial()">Tentar de novo</button></div>`;if(!social)return h+'<div class="panel">Carregando...</div>';return h+(social.length?`<div class="people">${social.map(c=>`<article class="person" data-rank="${esc(c.rank||'')}">${avatar(c.name,c.photo,'sm')}<div><h3>${esc(c.name)}</h3><div class="small">${esc(orgName(c.organization)||'Sem organização')}</div><div class="chips"><span class="pill">Rank ${esc(c.rank||'-')}</span><span class="pill">Nível ${esc(c.level)}</span>${c.age?`<span class="pill">${esc(c.age)} anos</span>`:''}</div></div></article>`).join('')}</div>`:'<div class="panel">Nenhum personagem criado ainda.</div>')}
+let social=null,socialError='',friends=[],posts=[],viewing=null,query='',postDraft='';
+const myChar=()=>active?.owner_id===user?.id?active:characters.find(c=>c.owner_id===user?.id)||null;
+const person=id=>(social||[]).find(c=>c.id===id);
+const pending=()=>{const me=myChar();return me?friends.filter(f=>f.status==='pendente'&&f.target===me.id):[]};
+const link=(a,b)=>friends.find(f=>(f.requester===a&&f.target===b)||(f.requester===b&&f.target===a));
+async function loadSocial(){
+ socialError='';
+ const [p,f,m]=await Promise.all([db.rpc('social_characters'),db.from('friendships').select('*'),db.from('character_posts').select('*').order('id',{ascending:false}).limit(300)]);
+ const e=p.error||f.error||m.error;
+ if(e){socialError=e.message;if(page!=='social')notify('Falha ao carregar o Social: '+e.message,true)}
+ if(!p.error)social=(p.data||[]).sort(socialOrder);if(!f.error)friends=f.data||[];if(!m.error)posts=m.data||[];
+ if(page==='social'||page==='home')renderKeep();else chrome()
+}
+function renderKeep(){const id=document.activeElement?.id;if(editProfile&&page==='home')return chrome();render();if(id&&id!=='search')$(id)?.focus()}
+function friendsRow(){
+ const me=myChar();if(!me)return '';
+ const list=friends.filter(f=>f.status==='aceita'&&(f.requester===me.id||f.target===me.id)).map(f=>person(f.requester===me.id?f.target:f.requester)).filter(Boolean);
+ return `<h2>Amizades (${list.length})</h2><div class="friends"><button onclick="setPage('social')"><i class="plus" aria-hidden="true">+</i><span>Adicionar</span></button>${list.map(c=>`<button data-rank="${esc(c.rank)}" onclick="openProfile('${c.id}')">${avatar(c.name,c.photo,'sm')}<span>${esc(c.name)}</span></button>`).join('')}</div>`
+ +pending().map(f=>{const c=person(f.requester);return `<div class="notice" style="margin-bottom:10px"><b>${esc(c?.name||'Alguém')}</b> quer ser seu amigo.<br><button onclick="acceptFriend('${f.id}')">Aceitar</button><button class="secondary" onclick="removeFriend('${f.id}')">Recusar</button></div>`}).join('')
+}
+function postList(id){
+ const list=posts.filter(p=>p.target===id);
+ return list.map(p=>{const a=person(p.author),mine=characters.some(c=>c.owner_id===user.id&&(c.id===p.author||c.id===p.target));return `<div class="post" data-rank="${esc(a?.rank||'')}">${avatar(a?.name||'?',a?.photo,'sm')}<div><b>${esc(a?.name||'Personagem')}</b><span class="small"> ${new Date(p.created_at).toLocaleDateString('pt-BR')}</span>${mine||isMaster()?`<button class="link" onclick="removePost(${p.id})">Apagar</button>`:''}<br>${esc(p.content)}</div></div>`}).join('')||'<p>Nenhum recado ainda.</p>'
+}
+function openProfile(id){viewing=id;postDraft='';page='social';render();scrollTo(0,0)}
+function profileView(c){
+ const me=myChar(),f=me&&link(me.id,c.id);
+ let act='';
+ if(!me)act='<p>Crie um personagem para interagir.</p>';
+ else if(me.id!==c.id){
+  if(!f)act=`<button onclick="addFriend('${c.id}')">Adicionar amizade</button>`;
+  else if(f.status==='aceita')act=`<span class="pill">Amigos</span> <button class="danger" onclick="removeFriend('${f.id}')">Desfazer amizade</button>`;
+  else if(f.requester===me.id)act=`<button class="secondary" onclick="removeFriend('${f.id}')">Cancelar pedido</button>`;
+  else act=`<button onclick="acceptFriend('${f.id}')">Aceitar amizade</button><button class="secondary" onclick="removeFriend('${f.id}')">Recusar</button>`;
+ }
+ return `<button class="secondary" style="margin:0 0 12px" onclick="viewing=null;render()">Voltar</button><section class="panel profile" data-rank="${esc(c.rank)}"><div class="cover"></div><div class="pbody">${avatar(c.name,c.photo)}<h1 class="pname">${esc(c.name)}</h1><div class="headline">${esc(orgName(c.organization)||'Sem organização')}</div><div class="chips"><span class="pill">Rank ${esc(c.rank||'-')}</span><span class="pill">Nível ${esc(c.level)}</span>${c.age?`<span class="pill">${esc(c.age)} anos</span>`:''}</div>${act}</div></section>
+ <section class="panel"><h2>Recados</h2>${me?`<label for="postInput">Deixar um recado como ${esc(me.name)}</label><textarea id="postInput" maxlength="500" oninput="postDraft=this.value">${esc(postDraft)}</textarea><button onclick="sendPost('${c.id}')">Publicar recado</button>`:''}${postList(c.id)}</section>`
+}
+function socialPage(){
+ const c=viewing&&person(viewing);if(c)return profileView(c);
+ const h=head('','Social','Toque em um personagem para ver o perfil.');
+ if(socialError)return h+`<div class="panel"><p class="err">Não foi possível carregar: ${esc(socialError)}</p><button onclick="loadSocial()">Tentar de novo</button></div>`;
+ if(!social)return h+'<div class="panel">Carregando...</div>';
+ const q=query.toLocaleLowerCase('pt-BR'),list=social.filter(c=>c.name.toLocaleLowerCase('pt-BR').includes(q));
+ return h+(list.length?`<div class="people">${list.map(c=>`<button class="person" data-rank="${esc(c.rank||'')}" onclick="openProfile('${c.id}')">${avatar(c.name,c.photo,'sm')}<div><h3>${esc(c.name)}</h3><div class="small">${esc(orgName(c.organization)||'Sem organização')}</div><div class="chips"><span class="pill">Rank ${esc(c.rank||'-')}</span><span class="pill">Nível ${esc(c.level)}</span>${c.age?`<span class="pill">${esc(c.age)} anos</span>`:''}</div></div></button>`).join('')}</div>`:'<div class="panel">Nenhum personagem encontrado.</div>')
+}
+async function socialWrite(q,msg){const r=await q.select('id');if(r.error){notify(r.error.code==='23505'?'Já existe um pedido entre vocês.':r.error.message,true)}else if(!r.data.length){notify('Nada foi alterado: sem permissão.',true)}else notify(msg);await loadSocial();return !r.error&&r.data.length>0}
+const addFriend=id=>socialWrite(db.from('friendships').insert({requester:myChar().id,target:id}),'Pedido enviado.');
+const acceptFriend=id=>socialWrite(db.from('friendships').update({status:'aceita'}).eq('id',id),'Amizade aceita.');
+const removeFriend=id=>socialWrite(db.from('friendships').delete().eq('id',id),'Feito.');
+async function sendPost(id){const content=postDraft.trim();if(!content){notify('Escreva o recado.',true);return}const draft=postDraft;postDraft='';if(!await socialWrite(db.from('character_posts').insert({target:id,author:myChar().id,content}),'Recado publicado.')){postDraft=draft;render()}}
+async function removePost(id){if(confirm('Apagar este recado?'))await socialWrite(db.from('character_posts').delete().eq('id',id),'Recado apagado.')}
 let editProfile=false;
 function orgOptions(value){const current=orgName(value);const names=[...new Set([...HOME_ORGS,...orgs.map(o=>orgName(o.name)),current].filter(Boolean))];return `<option value="">Sem organização</option>`+names.map(n=>`<option value="${esc(n)}" ${n===current?'selected':''}>${esc(n)}</option>`).join('')}
 function home(){
@@ -146,10 +238,10 @@ function home(){
  const d=currentData(),photo=safePhoto(d.photo),org=orgName(active.organization),rank=active.rank||d.rank,level=active.level||1;
  const fact=(k,v)=>`<div><dt>${k}</dt><dd>${esc(v===''||v==null?'Não informado':v)}</dd></div>`;
  const bar=(k,v,m)=>`<div class="small">${k} ${esc(v)}/${esc(m)}</div><div class="bar"><i style="width:${Math.max(0,100*v/Math.max(1,m))}%"></i></div>`;
- return (characters.length>1?`<select aria-label="Personagem" style="margin-bottom:12px" onchange="editProfile=false;chooseCharacter(this.value)">${characters.map(c=>`<option value="${c.id}" ${c.id===active.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`:'')
- +`<section class="panel profile"><div class="cover"></div><div class="pbody">${photo?`<img class="avatar" src="${esc(photo)}" alt="Foto de ${esc(active.name)}">`:`<div class="avatar" aria-hidden="true">${esc(active.name.trim().charAt(0).toUpperCase())}</div>`}<h1 class="pname">${esc(active.name)}</h1><div class="headline">${esc(org||'Sem organização')}</div>${d.address?`<div class="small">${esc(d.address)}</div>`:''}<div class="chips"><span class="pill">Rank ${esc(rank)}</span><span class="pill">Nível ${esc(level)}</span></div><button onclick="editProfile=true;render();$('p_name').focus()">Editar perfil</button><input class="filebtn" id="p_photo" type="file" accept="image/*" onchange="changePhoto(this)"><label class="btn" for="p_photo">${photo?'Trocar foto':'Adicionar foto'}</label>${photo?'<button class="danger" onclick="removePhoto()">Remover foto</button>':''}</div></section>`
+ return friendsRow()+(characters.length>1?`<select aria-label="Personagem" style="margin-bottom:12px" onchange="editProfile=false;chooseCharacter(this.value)">${characters.map(c=>`<option value="${c.id}" ${c.id===active.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`:'')
+ +`<section class="panel profile" data-rank="${esc(rank)}"><div class="cover"></div><div class="pbody">${photo?`<img class="avatar" src="${esc(photo)}" alt="Foto de ${esc(active.name)}">`:`<div class="avatar" aria-hidden="true">${esc(active.name.trim().charAt(0).toUpperCase())}</div>`}<h1 class="pname">${esc(active.name)}</h1><div class="headline">${esc(org||'Sem organização')}</div>${d.address?`<div class="small">${esc(d.address)}</div>`:''}<div class="chips"><span class="pill">Rank ${esc(rank)}</span><span class="pill">Nível ${esc(level)}</span></div><button onclick="editProfile=true;render();$('p_name').focus()">Editar perfil</button><input class="filebtn" id="p_photo" type="file" accept="image/*" onchange="changePhoto(this)"><label class="btn" for="p_photo">${photo?'Trocar foto':'Adicionar foto'}</label>${photo?'<button class="danger" onclick="removePhoto()">Remover foto</button>':''}</div></section>`
  +(editProfile?`<section class="panel"><h2>Editar perfil</h2><div class="grid"><div><label for="p_name">Nome</label><input id="p_name" value="${esc(active.name)}"></div><div><label for="p_age">Idade</label><input id="p_age" type="number" min="0" value="${esc(d.age??'')}"></div><div><label for="p_address">Endereço</label><input id="p_address" value="${esc(d.address||'')}"></div><div><label for="p_level">Nível (1 a 50)</label><input id="p_level" type="number" min="1" max="50" value="${esc(level)}"></div><div><label for="p_rank">Rank</label><select id="p_rank">${rankOptions(rank)}</select></div><div><label for="p_org">Organização</label><select id="p_org">${orgOptions(org)}</select></div></div><button onclick="saveProfile()">Salvar perfil</button><button class="secondary" onclick="editProfile=false;render()">Cancelar</button></section>`:'')
- +`<div class="two"><section class="panel"><h2>Sobre</h2><dl class="facts">${fact('Nome',active.name)}${fact('Idade',d.age)}${fact('Endereço',d.address)}${fact('Nível',level)}${fact('Rank',rank)}${fact('Organização',org)}</dl></section><div><section class="panel"><h2>Condição</h2>${bar('PV',d.pv,d.pvMax)}${bar('PE',d.pe,d.peMax)}<div class="small">Créditos: ${esc(d.credits)}</div><button class="secondary" onclick="setPage('characters')">Abrir ficha completa</button></section><section class="panel"><h2>Missões</h2>${missions.slice(0,5).map(m=>`<div class="entry"><b>${esc(m.title)}</b><div class="small">${esc(m.status||'Disponível')}, ${esc(m.reward||0)} créditos</div></div>`).join('')||'<p>Nenhuma missão cadastrada.</p>'}</section></div></div>`
+ +`<div class="two"><section class="panel"><h2>Sobre</h2><dl class="facts">${fact('Nome',active.name)}${fact('Idade',d.age)}${fact('Endereço',d.address)}${fact('Nível',level)}${fact('Rank',rank)}${fact('Organização',org)}</dl></section><div><section class="panel"><h2>Condição</h2>${bar('PV',d.pv,d.pvMax)}${bar('PE',d.pe,d.peMax)}<div class="small">Créditos: ${esc(d.credits)}</div><button class="secondary" onclick="setPage('characters')">Abrir ficha completa</button></section><section class="panel"><h2>Missões</h2>${missions.slice(0,5).map(m=>`<div class="entry"><b>${esc(m.title)}</b><div class="small">${esc(m.status||'Disponível')}, ${esc(m.reward||0)} créditos</div></div>`).join('')||'<p>Nenhuma missão cadastrada.</p>'}</section></div></div>${myChar()?.id===active.id?`<section class="panel"><h2>Recados no seu perfil</h2>${postList(active.id)}</section>`:''}`
 }
 async function updateCharacter(changes,msg){const id=active.id;const r=await db.from('characters').update(changes).eq('id',id).select('id');if(r.error){notify('Erro ao salvar: '+r.error.message,true);return false}if(!r.data.length){notify('Nada foi salvo: sem permissão ou ficha inexistente.',true);return false}Object.assign(characters.find(c=>c.id===id),changes);notify(msg);return true}
 async function saveProfile(){
@@ -162,14 +254,14 @@ async function saveProfile(){
 let crop=null;
 async function changePhoto(input){
  const file=input.files[0];input.value='';if(!file)return;
- try{const img=await createImageBitmap(file);openCrop(img)}catch(e){notify('Não foi possível ler essa imagem. Tente uma foto JPG ou PNG.',true)}
+ try{const img=await createImageBitmap(file),id=active.id;openCrop(img,async photo=>{if(active?.id!==id)return true;const ok=await updateCharacter({sheet_data:{...currentData(),photo}},'Foto salva.');if(ok)render();return ok})}catch(e){notify('Não foi possível ler essa imagem. Tente uma foto JPG ou PNG.',true)}
 }
-function openCrop(img){
+function openCrop(img,onSave){
  const box=document.createElement('div');box.className='modal';
  box.innerHTML=`<div class="panel" role="dialog" aria-modal="true" aria-label="Recortar foto"><h2>Recortar foto</h2><p class="small">Arraste para mover. Use dois dedos ou o controle para aproximar.</p><div class="stage"><canvas width="320" height="320"></canvas><i></i></div><label for="c_zoom">Zoom</label><input id="c_zoom" type="range" min="1" max="5" step="0.01" value="1"><button id="c_save">Salvar foto</button><button id="c_rot" class="secondary">Girar</button><button id="c_cancel" class="secondary">Cancelar</button></div>`;
  document.body.appendChild(box);
  const canvas=box.querySelector('canvas'),zoom=box.querySelector('#c_zoom'),points=new Map();
- crop={img,canvas,box,zoom:1,x:0,y:0,rot:0,id:active.id};
+ crop={img,canvas,box,zoom:1,x:0,y:0,rot:0,onSave};
  const setZoom=z=>{crop.zoom=Math.max(1,Math.min(5,z));zoom.value=crop.zoom;drawCrop()};
  zoom.oninput=()=>setZoom(+zoom.value);
  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);points.set(e.pointerId,e)};
@@ -191,38 +283,51 @@ function drawCrop(){
  g.translate(160+crop.x,160+crop.y);g.rotate(rot*Math.PI/180);g.scale(s,s);g.drawImage(img,-img.width/2,-img.height/2)
 }
 function closeCrop(){crop?.box.remove();crop=null}
-async function saveCrop(){
- if(active?.id!==crop.id){closeCrop();return}
- if(await updateCharacter({sheet_data:{...currentData(),photo:crop.canvas.toDataURL('image/jpeg',.85)}},'Foto salva.')){closeCrop();render()}
-}
+async function saveCrop(){const c=crop;if(await c.onSave(c.canvas.toDataURL('image/jpeg',.85)))closeCrop()}
 async function removePhoto(){if(confirm('Remover a foto?')&&await updateCharacter({sheet_data:{...currentData(),photo:''}},'Foto removida.'))render()}
-let npcs=null,npcError='',chat=null,npcForm=null;
-async function loadNpcs(){npcError='';const r=await db.from('npcs').select('*').order('created_at',{ascending:true});if(r.error){npcs=null;npcError=r.error.message}else npcs=r.data||[];if(page==='connections')render()}
-function connectionsPage(){
+let npcs=null,npcError='',chat=null,npcForm=null,relations={},lastMsg={};
+const STAGES=[[-10,'Desafeto'],[0,'Desconhecido'],[10,'Conhecido'],[25,'Colega'],[50,'Amigo'],[80,'Grande amigo']];
+const stageOf=id=>[...STAGES].reverse().find(s=>(relations[id]||0)>=s[0])[1];
+async function loadNpcs(){
+ npcError='';
+ const [n,r,m]=await Promise.all([db.from('npcs').select('*').order('created_at',{ascending:true}),db.from('npc_relationships').select('npc_id,affinity'),db.from('npc_messages').select('npc_id,content,id').order('id',{ascending:false}).limit(300)]);
+ const e=n.error||r.error||m.error;
+ if(e)npcError=e.message;
+ else{npcs=n.data||[];relations=Object.fromEntries((r.data||[]).map(x=>[x.npc_id,x.affinity]));lastMsg={};(m.data||[]).forEach(x=>lastMsg[x.npc_id]??=x.content)}
+ if(page==='connections')render()
+}
+function connectionsPage(){return `<div class="dm">${connectionsBody()}</div>`}
+function connectionsBody(){
+ if(npcError)return `<p class="err">Não foi possível carregar: ${esc(npcError)}</p><button onclick="loadNpcs()">Tentar de novo</button>`;
+ if(!npcs)return '<p>Carregando...</p>';
+ if(npcForm)return npcEditor();
  if(chat)return chatView();
- const h=head('','Conexões','Converse com personagens do mundo. As respostas são geradas por IA.',isMaster()?'<button onclick="editNpc(\'new\')">+ Novo NPC</button>':'');
- if(npcError)return h+`<div class="panel"><p class="err">Não foi possível carregar: ${esc(npcError)}</p><button onclick="loadNpcs()">Tentar de novo</button></div>`;
- if(!npcs)return h+'<div class="panel">Carregando...</div>';
- return h+(npcForm?npcEditor():'')+(npcs.length?`<div class="people">${npcs.map(n=>`<article class="person">${avatar(n.name,'','sm')}<div><h3>${esc(n.name)}</h3><div class="small">${esc(n.role)}</div><p class="small">Função: ${esc(n.npc_function)}${n.active?'':' (oculto)'}</p><button onclick="openChat('${n.id}')">Conversar</button>${isMaster()?`<button class="secondary" onclick="editNpc('${n.id}')">Editar</button><button class="danger" onclick="deleteNpc('${n.id}')">Excluir</button>`:''}</div></article>`).join('')}</div>`:'<div class="panel">Nenhuma conexão disponível.</div>')
+ return head('','Conexões','Pessoas do mundo de Athenas. As respostas são geradas por IA.',isMaster()?'<button onclick="editNpc(\'new\')">Novo NPC</button>':'')+(npcs.map(n=>`<button class="inbox" onclick="openChat('${n.id}')">${avatar(n.name,n.photo,'sm')}<div><b>${esc(n.name)}${n.active?'':' (oculto)'}</b><span class="small">${esc(lastMsg[n.id]||n.role+'. '+n.npc_function)}</span></div><span class="small">${stageOf(n.id)}</span></button>`).join('')||'<p>Nenhuma conexão disponível.</p>')
 }
 async function openChat(id){chat={id,messages:null,draft:'',busy:false,error:''};render();await loadChat()}
 async function loadChat(){const c=chat;const r=await db.from('npc_messages').select('sender,content,id').eq('npc_id',c.id).order('id',{ascending:true});if(r.error)c.error=r.error.message;else{c.messages=r.data||[];c.error=''}if(chat===c&&page==='connections'){render();scrollChat()}}
 function scrollChat(){const l=$('chatLog');if(l)l.scrollTop=l.scrollHeight}
 function chatView(){
- const n=npcs.find(x=>x.id===chat.id),msgs=chat.messages;
- return `<button class="secondary" onclick="chat=null;render()">Voltar</button><section class="panel" style="margin-top:10px"><h2>${esc(n.name)}</h2><p class="small">${esc(n.role)}. ${esc(n.description||'')}</p><div id="chatLog">${!msgs?'<p>Carregando...</p>':msgs.map(m=>`<div class="msg ${m.sender==='user'?'me':''}">${esc(m.content)}</div>`).join('')||'<p>Comece a conversa.</p>'}${chat.busy?`<div class="msg me">${esc(chat.draft)}</div><p class="small">${esc(n.name)} está respondendo...</p>`:''}</div>${chat.error?`<p class="err">${esc(chat.error)}</p>`:''}<label for="chatInput">Sua mensagem</label><textarea id="chatInput" maxlength="800" oninput="chat.draft=this.value" ${chat.busy?'disabled':''}>${chat.busy?'':esc(chat.draft)}</textarea><button onclick="sendMessage()" ${chat.busy?'disabled':''}>Enviar</button></section>`
+ const n=npcs.find(x=>x.id===chat.id),msgs=chat.messages,a=relations[n.id]||0;
+ const line=(mine,text)=>`<div class="line ${mine?'me':''}">${mine?'':avatar(n.name,n.photo,'xs')}<div class="msg">${esc(text)}</div></div>`;
+ return `<div class="chathead"><button class="back" aria-label="Voltar" onclick="chat=null;loadNpcs();render()">‹</button>${avatar(n.name,n.photo,'sm')}<div><b>${esc(n.name)}</b><div class="small">${esc(n.role)}</div></div>${isMaster()?`<button class="secondary" onclick="editNpc('${n.id}')">Editar</button>`:''}</div>
+ <div class="small" style="margin-top:8px">Relação: ${stageOf(n.id)} (${a}/100)</div><div class="bar"><i style="width:${Math.max(0,a)}%"></i></div>
+ <div id="chatLog">${!msgs?'<p>Carregando...</p>':msgs.map(m=>line(m.sender==='user',m.content)).join('')||`<p>${esc(n.description||'')} Diga oi para começar.</p>`}${chat.busy?line(true,chat.draft)+`<p class="small">${esc(n.name)} está digitando...</p>`:''}</div>${chat.error?`<p class="err">${esc(chat.error)}</p>`:''}
+ <div class="composer"><textarea id="chatInput" aria-label="Mensagem" placeholder="Mensagem..." maxlength="800" oninput="chat.draft=this.value" ${chat.busy?'disabled':''}>${chat.busy?'':esc(chat.draft)}</textarea><button onclick="sendMessage()" ${chat.busy?'disabled':''}>Enviar</button></div>`
 }
 async function sendMessage(){
  const c=chat;if(c.busy||!c.draft.trim())return;c.busy=true;c.error='';render();scrollChat();
  const r=await db.functions.invoke('npc-chat',{body:{npc_id:c.id,message:c.draft.trim()}});
  if(r.error){let m=r.error.message;try{m=(await r.error.context.json()).error||m}catch(e){}c.error=m}
- else{c.draft='';await loadChat()}
+ else{c.draft='';await loadChat();const x=await db.from('npc_relationships').select('npc_id,affinity').eq('npc_id',c.id);if(!x.error&&x.data[0])relations[c.id]=x.data[0].affinity}
  c.busy=false;if(chat===c&&page==='connections'){render();scrollChat()}
 }
-async function editNpc(id){let persona='';if(id!=='new'){const r=await db.from('npc_secrets').select('persona').eq('npc_id',id).maybeSingle();if(r.error){notify(r.error.message,true);return}persona=r.data?.persona||''}npcForm={id,persona};render();$('n_name').focus()}
-function npcEditor(){const n=npcs.find(x=>x.id===npcForm.id)||{active:true};const f=(id,l,v)=>`<div><label for="${id}">${l}</label><input id="${id}" value="${esc(v||'')}"></div>`;return `<section class="panel"><h2>${npcForm.id==='new'?'Novo NPC':'Editar NPC'}</h2><div class="grid">${f('n_name','Nome',n.name)}${f('n_role','Papel no mundo',n.role)}${f('n_function','Função',n.npc_function)}${f('n_desc','Descrição visível',n.description)}</div><label for="n_persona">Personalidade e segredos (só o mestre vê)</label><textarea id="n_persona">${esc(npcForm.persona)}</textarea><label for="n_active">Visibilidade</label><select id="n_active"><option value="1">Visível aos jogadores</option><option value="0" ${n.active?'':'selected'}>Oculto</option></select><button onclick="saveNpc()">Salvar NPC</button><button class="secondary" onclick="npcForm=null;render()">Cancelar</button></section>`}
+async function editNpc(id){let persona='';if(id!=='new'){const r=await db.from('npc_secrets').select('persona').eq('npc_id',id).maybeSingle();if(r.error){notify(r.error.message,true);return}persona=r.data?.persona||''}npcForm={id,persona,photo:safePhoto(npcs.find(x=>x.id===id)?.photo)};render();$('n_name').focus()}
+function npcEditor(){const n=npcs.find(x=>x.id===npcForm.id)||{active:true};const f=(id,l,v)=>`<div><label for="${id}">${l}</label><input id="${id}" value="${esc(v||'')}"></div>`;return `<h2>${npcForm.id==='new'?'Novo NPC':'Editar NPC'}</h2><div id="n_preview">${avatar(n.name||'?',npcForm.photo,'sm')}</div><input class="filebtn" id="n_photo" type="file" accept="image/*" onchange="npcPhoto(this)"><label class="btn" for="n_photo">Escolher foto</label><button class="secondary" onclick="npcForm.photo='';npcPreview()">Remover foto</button><div class="grid">${f('n_name','Nome',n.name)}${f('n_role','Papel no mundo',n.role)}${f('n_function','Função',n.npc_function)}${f('n_desc','Descrição visível',n.description)}</div><label for="n_persona">Personalidade e segredos (só o mestre vê)</label><textarea id="n_persona">${esc(npcForm.persona)}</textarea><label for="n_active">Visibilidade</label><select id="n_active"><option value="1">Visível aos jogadores</option><option value="0" ${n.active?'':'selected'}>Oculto</option></select><button onclick="saveNpc()">Salvar NPC</button><button class="secondary" onclick="npcForm=null;render()">Cancelar</button>${npcForm.id==='new'?'':`<button class="danger" onclick="deleteNpc('${npcForm.id}')">Excluir NPC</button>`}`}
+function npcPreview(){$('n_preview').innerHTML=avatar($('n_name').value||'?',npcForm.photo,'sm')}
+async function npcPhoto(input){const file=input.files[0];input.value='';if(!file)return;try{openCrop(await createImageBitmap(file),async photo=>{if(!npcForm)return true;npcForm.photo=photo;npcPreview();notify('Foto pronta. Toque em Salvar NPC.');return true})}catch(e){notify('Não foi possível ler essa imagem. Tente uma foto JPG ou PNG.',true)}}
 async function saveNpc(){
- const row={name:$('n_name').value.trim(),role:$('n_role').value.trim(),npc_function:$('n_function').value.trim(),description:$('n_desc').value.trim(),active:$('n_active').value==='1'},persona=$('n_persona').value;
+ const row={name:$('n_name').value.trim(),role:$('n_role').value.trim(),npc_function:$('n_function').value.trim(),description:$('n_desc').value.trim(),active:$('n_active').value==='1',photo:npcForm.photo||null},persona=$('n_persona').value;
  if(!row.name||!row.role||!row.npc_function){notify('Preencha nome, papel e função.',true);return}
  const q=npcForm.id==='new'?db.from('npcs').insert(row):db.from('npcs').update(row).eq('id',npcForm.id);
  const r=await q.select('id');if(r.error||!r.data.length){notify(r.error?.message||'Nada foi salvo: sem permissão.',true);return}
@@ -230,7 +335,7 @@ async function saveNpc(){
  const s=await db.from('npc_secrets').upsert({npc_id:npcForm.id,persona}).select('npc_id');if(s.error||!s.data.length){notify('NPC salvo, mas a personalidade não: '+(s.error?.message||'sem permissão'),true);return}
  npcForm=null;notify('NPC salvo.');await loadNpcs()
 }
-async function deleteNpc(id){if(!confirm('Excluir este NPC e todas as conversas com ele?'))return;const r=await db.from('npcs').delete().eq('id',id).select('id');if(r.error||!r.data.length){notify(r.error?.message||'Nada foi excluído: sem permissão.',true);return}notify('NPC excluído.');await loadNpcs()}
+async function deleteNpc(id){if(!confirm('Excluir este NPC e todas as conversas com ele?'))return;const r=await db.from('npcs').delete().eq('id',id).select('id');if(r.error||!r.data.length){notify(r.error?.message||'Nada foi excluído: sem permissão.',true);return}npcForm=null;chat=null;notify('NPC excluído.');await loadNpcs()}
 function characterPage(){let d=currentData();return head('ARQUIVO PESSOAL','Personagens','Crie, selecione e administre fichas de personagens.',`<button onclick="newCharacter()">+ Novo personagem</button>`)+`<div class="panel"><label>Personagem selecionado</label><select id="activeSelect" onchange="chooseCharacter(this.value)">${characters.map(c=>`<option value="${c.id}" ${active?.id===c.id?'selected':''}>${esc(c.name)} — nível ${c.level||1}</option>`).join('')}</select>${characters.length?'': '<p>Você ainda não possui personagens.</p>'}</div>${active?`<div class="two"><section class="panel"><h2>IDENTIFICAÇÃO E PROGRESSÃO</h2><div class="grid"><div><label>Nome</label><input id="f_name" value="${esc(active.name)}"></div><div><label>Organização</label><select id="f_org">${orgOptions(active.organization||'')}</select></div><div><label>Patente / Rank</label><select id="f_rank">${rankOptions(active.rank||d.rank)}</select></div><div><label>Nível (1–50)</label><input id="f_level" type="number" min="1" max="50" value="${active.level||1}"></div><div><label>Experiência</label><input id="f_xp" type="number" value="${d.xp}"></div><div><label>Créditos</label><input id="f_credits" type="number" value="${d.credits}"></div></div><button onclick="saveIdentity()">Salvar identificação</button></section><section class="panel"><h2>RECURSOS</h2><div class="grid"><div><label>PV atual</label><input id="f_pv" type="number" value="${d.pv}"></div><div><label>PV máximo</label><input id="f_pvm" type="number" value="${d.pvMax}"></div><div><label>PE atual</label><input id="f_pe" type="number" value="${d.pe}"></div><div><label>Reserva fixa de PE</label><input id="f_pem" type="number" value="${d.peMax}"></div></div><p class="small">A reserva máxima de PE não aumenta automaticamente com o nível. Energia influencia o custo das habilidades.</p><button onclick="saveResources()">Salvar recursos</button></section></div><section class="panel"><h2>ATRIBUTOS</h2><div class="grid">${Object.entries(d.attributes).map(([k,v])=>`<div><label>${k}</label><input id="attr_${k}" type="number" min="0" value="${v}"></div>`).join('')}</div><button onclick="saveAttributes()">Salvar atributos</button></section><section class="panel"><h2>ANOTAÇÕES E CONDIÇÕES</h2><label>Anotações</label><textarea id="f_notes">${esc(d.notes)}</textarea><label>Condições (separe por vírgula)</label><input id="f_conditions" value="${esc((d.conditions||[]).join(', '))}"><button onclick="saveNotes()">Salvar anotações</button></section>${isMaster()?`<section class="panel"><h2>CONTROLE DO MESTRE</h2><p class="small">Você pode ajustar o nível e os recursos do personagem selecionado.</p><button class="danger" onclick="deleteCharacter()">Excluir personagem selecionado</button></section>`:''}`:'<div class="panel"><p>Crie um personagem para habilitar sua ficha.</p></div>'}`}
 async function newCharacter(){let n=prompt('Nome do personagem:');if(!n?.trim())return;let r=await db.from('characters').insert({owner_id:user.id,name:n.trim(),rank:'D',level:1,sheet_data:defaults()}).select().single();if(r.error){notify(r.error.message,true);return}await reloadAll();active=characters.find(c=>c.id===r.data.id)||r.data;render()}
 function chooseCharacter(id){active=characters.find(c=>c.id===id)||null;render()}
@@ -293,6 +398,7 @@ $('connectBtn').onclick=()=>{let u=$('projectUrl').value.trim(),k=$('publishKey'
 $('forgetConfig').onclick=()=>{localStorage.removeItem('ath_url');localStorage.removeItem('ath_key');$('projectUrl').value='';$('publishKey').value='';say('setupMsg','Configuração removida.')};
 $('loginBtn').onclick=async()=>{let r=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(r.error)say('authMsg',r.error.message,'err');else await enter(r.data.user)};
 $('signupBtn').onclick=async()=>{let r=await db.auth.signUp({email:$('email').value.trim(),password:$('password').value,options:{data:{username:$('username').value.trim()||'Agente'}}});if(r.error)say('authMsg',r.error.message,'err');else if(r.data.session)await enter(r.data.user);else say('authMsg','Cadastro criado. Se a confirmação de e-mail estiver ativa, confirme antes de entrar.','ok')};
+$('search').oninput=e=>{query=e.target.value.trim();viewing=null;page='social';render()};
 $('logoutBtn').onclick=async()=>{await db.auth.signOut();location.reload()};
 $('nav').onclick=e=>{let b=e.target.closest('button[data-page]');if(b)setPage(b.dataset.page)};
 let c=cfg();$('projectUrl').value=c.url;$('publishKey').value=c.key;if(c.url&&c.key)connect();
